@@ -270,7 +270,7 @@ $("dragBtn").addEventListener("click",e=>{if(needMic())return;react("coal");flas
 function note(){$("saveNote").textContent=saved==="studio"?"Every reaction is saved to the studio.":"Studio saving is being connected. Reactions stay on this page for now."}
 
 /* PUBLIC VERSION: reactions go to the studio sheet; the mic works in any phone browser */
-const SAVE_URL=""; /* address of the studio sheet's saver (Google Apps Script), filled in when it's connected */
+const SAVE_URL="https://script.google.com/macros/s/AKfycbyXaRNwCV7r-yBSkTnwchDMpVfbQGESrvqtzIW6KjjXzGE3GtkyK14TlPnVRHgKkeQ/exec"; /* address of the studio sheet's saver (Google Apps Script), filled in when it's connected */
 let listening=false,micReady=true,stream=null,rec=null,wantRec=false;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 saved=SAVE_URL?"studio":"device";note();
