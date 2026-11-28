@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Johnny Blaze Listening Room · Johnny P Beta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Manrope:wght@400;500;700&display=swap">
+<style>
+/* VOICE: formal, elegant, private — a members-only listening session
+   IDEA: a velvet listening room behind an ivory printed invitation
+   PICTURE: the listener's own name in 3D gold and black blocks, moving with the song
+   COLOUR and TYPE: black room, ivory card, one gold; Bodoni Moda titles, Manrope text
+   LAYOUT: invitation card first, then the room on top with controls and songs under it */
+:root{color-scheme:dark;--room:#0b0a08;--panel:#15130f;--line:#2e281c;--gold:#c9a85c;--gold2:#e2c47e;--ivory:#f6f0e2;--ink:#f3ead4;--mute:#a89a7c;--dark:#1a1712}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"Bodoni Moda",Georgia,serif;font-weight:500}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.brand{font-size:12px;letter-spacing:.14em;color:var(--gold)}
+.beta{display:inline-block;font-size:11px;letter-spacing:.12em;font-weight:700;padding:3px 8px;border-radius:6px;border:1px solid currentColor;margin-left:8px;vertical-align:1px}
+/* invitation */
+#invite{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.card{background:var(--ivory);color:var(--dark);width:min(520px,100%);border-radius:18px;padding:clamp(24px,5vw,40px);border:1px solid #d9cba6}
+.card .brand{color:#8a6a24}
+.card h1{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:.3em 0 .4em;text-wrap:balance}
+.card p{margin:.6em 0;color:#3e3628}
+.card ul{margin:.4em 0 1em;padding-left:1.2em;color:#3e3628}
+.card li{margin:.25em 0}
+.card label.f{display:block;font-size:14px;color:#6b5f48;margin:16px 0 6px}
+.card input[type=text]{width:100%;font:16px Manrope,sans-serif;padding:12px 14px;border-radius:10px;border:1px solid #b9a77a;background:#fffaf0;color:var(--dark)}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:16px 0 4px;font-size:15px;color:var(--dark)}
+.agree input{width:22px;height:22px;margin-top:2px;accent-color:#1a1712;flex:none}
+.err{color:#a32d2d;font-size:14px;min-height:20px;margin:6px 0}
+.enter{width:100%;background:var(--dark);color:var(--ivory);border:0;font-weight:700;font-size:17px;margin-top:6px}
+.fine{font-size:13px;color:#6b5f48;margin-top:14px}
+/* room */
+#room[hidden],#invite[hidden]{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.top .who{font-size:14px;color:var(--mute)}
+.stage{position:relative;height:clamp(300px,52vh,520px);background:radial-gradient(ellipse at 50% 30%,#1d1912,#0b0a08 70%);touch-action:none;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:13px;color:var(--mute);pointer-events:none}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.now h2{font-size:clamp(26px,4vw,34px);line-height:1.05;margin:0}
+.now .meta{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.bar{height:8px;background:var(--line);border-radius:6px;cursor:pointer;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--gold);border-radius:6px}
+.times{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;font-variant-numeric:tabular-nums}
+.ctrls{display:flex;gap:10px;margin:14px 0 18px;flex-wrap:wrap}
+.vol{flex:1 1 200px;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 4px;color:var(--gold2)}
+.vol svg{width:22px;height:22px;flex:none}
+.vol input{flex:1;accent-color:var(--gold);height:28px;cursor:pointer}
+.vol output{font-size:13px;color:var(--mute);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.play{background:var(--gold);color:var(--dark);border:0;font-weight:700;padding:0 22px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 16px}
+.react{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.react button{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 6px;background:transparent}
+.react svg{width:44px;height:40px}
+.react b{font-size:18px;font-weight:700}
+.react small{font-size:13px;color:var(--mute)}
+.dia{color:var(--gold2);border:1.5px solid var(--gold)}
+.coal{color:#d8cfbd;border:1.5px solid #4a443c}
+.dia.flash{background:#1c2a33;border-color:#9fd8f5}
+.coal.flash{background:#24211e;border-color:#8a8278}
+.legend{font-size:14px;color:var(--mute);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.legend span{font-weight:700}
+.battle{margin-top:14px;padding:14px;border:1.5px solid var(--gold);border-radius:12px;background:#17130b}
+.battle .bt{font-family:"Bodoni Moda",serif;font-size:19px;color:var(--gold2);margin-bottom:10px}
+.bbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bbtn button{background:transparent;border:1.5px solid var(--gold);color:var(--ink);font-weight:700;min-height:52px}
+.bbtn button.on{background:var(--gold);color:var(--dark)}
+.battle .bn{font-size:13px;color:var(--mute);margin-top:8px}
+.vtag{font-size:11px;letter-spacing:.08em;color:var(--dark);background:var(--gold);border-radius:5px;padding:1px 6px;margin-left:6px;font-weight:700}
+.legend .d1{color:var(--gold2)}.legend .c1{color:#d8cfbd}
+.mic{width:100%;min-height:56px;margin:0 0 12px;background:transparent;border:1.5px solid var(--gold);color:var(--gold2);font-weight:700;font-size:17px}
+.mic.on{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.mic.on::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#b3261e;margin-right:10px;vertical-align:1px;animation:live 1.4s ease-in-out infinite}
+@keyframes live{0%,100%{opacity:1}50%{opacity:.35}}
+.mic.glow{animation:glow 1.1s ease-in-out infinite;background:#2a2112}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(226,196,126,.0),0 0 10px 2px rgba(226,196,126,.35)}50%{box-shadow:0 0 0 4px rgba(226,196,126,.35),0 0 28px 8px rgba(226,196,126,.55)}}
+.mic.bump{animation:bump .35s ease-out,glow 1.1s ease-in-out .35s infinite}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+.need{font-size:14px;color:var(--gold2);min-height:20px;margin:-4px 0 10px}
+@media(prefers-reduced-motion:reduce){.mic.glow,.mic.bump{animation:none;box-shadow:0 0 0 3px rgba(226,196,126,.6)}}
+.live{font-size:14px;color:var(--mute);min-height:22px;margin-top:6px;font-style:italic}
+.save{font-size:13px;color:var(--mute);margin-top:8px}
+.side h3{font-family:"Bodoni Moda",serif;font-weight:500;font-size:20px;margin:0 0 8px}
+.rot{font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.songs{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
+.songs li{border-bottom:1px solid var(--line)}
+.songs button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:transparent;border:0;color:var(--ink);padding:10px 4px;text-align:left;border-radius:0}
+.songs button.cur{color:var(--gold2)}
+.songs small{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed{list-style:none;margin:0;padding:0;font-size:14px}
+.feed li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.feed b{color:var(--gold2);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.feed .d b{color:var(--mute)}
+.empty{color:var(--mute);font-size:14px}
+.results{margin-top:22px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row span:last-child{color:var(--mute);white-space:nowrap}
+.sample{font-size:12px;color:var(--mute);margin-top:10px}
+.guide{position:absolute;left:0;top:0;width:40px;height:44px;pointer-events:none;z-index:50;display:none;animation:bob 0.9s ease-in-out infinite}
+.guide svg{width:100%;height:100%;display:block}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:1}50%{transform:translateY(9px);opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.guide{animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.3}}}
+</style>
+</head>
+<body>
+
+<section id="invite" aria-labelledby="inv-title">
+  <form class="card" id="inviteForm" novalidate>
+    <div class="brand">JOHNNY BLAZE PRODUCTIONS <span class="beta">JOHNNY P BETA</span></div>
+    <h1 id="inv-title">You're invited to a private listening room</h1>
+    <p>This is the Johnny P Beta, open only to a few people chosen by Johnny Blaze Productions. You'll hear new songs before anyone else.</p>
+    <p><strong>What happens in the room:</strong></p>
+    <ul>
+      <li>While each song plays, you tap Diamond (it hits, top tier) or Coal (needs more pressure). Each tap is saved with the exact second in the song.</li>
+      <li>If you turn on the mic, what you say is turned into text and saved the same way. No sound recording is stored.</li>
+      <li>Your reactions are studied by Johnny Blaze Productions to make the music better. They aren't shared outside the studio.</li>
+      <li>Use headphones if you can, so the mic hears you and not the song.</li>
+      <li>The songs are unreleased. Please don't record or share them.</li>
+    </ul>
+    <label class="f" for="nameIn">Your name or tag (it becomes your room)</label>
+    <input type="text" id="nameIn" maxlength="12" autocomplete="nickname" placeholder="JOEY">
+    <label class="agree"><input type="checkbox" id="agreeIn"><span>I understand my reactions will be recorded and studied, and I agree.</span></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="enter" type="submit">Enter the room</button>
+    <p class="fine">You can stop anytime by closing the page. Works on any phone or computer browser; your browser will ask once to use the mic.</p>
+  </form>
+</section>
+
+<section id="room" hidden>
+  <div class="top"><span class="brand">JOHNNY BLAZE PRODUCTIONS · LISTENING ROOM <span class="beta">JOHNNY P BETA</span></span><span class="who" id="who"></span></div>
+  <div class="stage" id="stage" aria-label="Your name in 3D blocks, moving with the music"><div class="hint">Drag to spin your blocks</div></div>
+  <div class="wrap">
+    <div class="now">
+      <h2 id="title">Pick a song</h2>
+      <div class="meta" id="meta">This week's set</div>
+      <div class="bar" id="bar" role="slider" aria-label="Song position" tabindex="0"><i id="fill"></i></div>
+      <div class="times"><span id="tNow">0:00</span><span id="tDur">0:00</span></div>
+      <button class="mic" id="micBtn" type="button">Turn your mic on to start</button>
+      <div class="need" id="need" role="status"></div>
+      <div class="ctrls">
+        <button class="play" id="playBtn" type="button">Play</button>
+        <button class="ghost" id="nextBtn" type="button">Next song</button>
+        <label class="vol" for="volIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr">Volume</span><input type="range" id="volIn" min="0" max="100" step="1" value="50"><output id="volOut">50%</output></label>
+      </div>
+      <div class="react">
+        <button class="dia" id="hitBtn" type="button" aria-label="Diamond: this hits, top tier"><svg viewBox="0 0 44 40" aria-hidden="true"><polygon points="8,4 36,4 43,14 22,38 1,14" fill="#dff3ff" stroke="#9fd8f5" stroke-width="1.5"/><polyline points="1,14 43,14" fill="none" stroke="#9fd8f5" stroke-width="1.2"/><polyline points="8,4 15,14 22,38 29,14 36,4" fill="none" stroke="#9fd8f5" stroke-width="1.2"/><polyline points="15,14 22,4 29,14" fill="none" stroke="#9fd8f5" stroke-width="1.2"/></svg><b>Diamond</b><small>This hits. Top tier.</small></button>
+        <button class="coal" id="dragBtn" type="button" aria-label="Coal: needs more pressure"><svg viewBox="0 0 44 40" aria-hidden="true"><polygon points="6,22 12,8 26,4 38,12 41,26 30,36 14,35" fill="#2a2724" stroke="#6a645c" stroke-width="1.5"/><polygon points="12,8 26,4 22,18" fill="#3a3632"/><polygon points="22,18 38,12 41,26" fill="#1f1d1b"/></svg><b>Coal</b><small>Needs more pressure</small></button>
+      </div>
+      <div class="legend"><span class="d1">Diamond:</span> this part is ready. It hits, you'd play it again.<br><span class="c1">Coal:</span> not there yet. Coal becomes diamond under pressure, so say what it needs.</div>
+      <div class="battle" id="battle" hidden><div class="bt" id="batTitle"></div><div class="bbtn" id="batBtns"></div><div class="bn" id="batNote"></div></div>
+      <div class="live" id="live" aria-live="polite"></div>
+      <div class="save" id="saveNote">Connecting…</div>
+    </div>
+    <div class="side">
+      <h3>This week's songs</h3>
+      <div class="rot" id="rot"></div>
+      <ul class="songs" id="songs"></ul>
+      <h3>Your reactions</h3>
+      <ul class="feed" id="feed"><li class="empty">Press play, then tap Diamond or Coal whenever something hits or misses.</li></ul>
+      <div class="results" id="results" hidden>
+        <h3>Studio results (only you see this)</h3>
+        <div id="resRows"></div>
+        <div class="sample">Counts every listener's reactions so far, per song.</div>
+      </div>
+    </div>
+  </div>
+  <audio id="audio" preload="auto" controlslist="nodownload"></audio>
+</section>
+
+<script src="three.min.js"></script>
+<script>
+{
+const ALL=[
+ {id:"came-this-far",title:"Came This Far"},
+ {id:"get-right",title:"Get Right"},
+ {id:"rise-the-ascension",title:"Rise the Ascension"},
+ {id:"left-him-on-red",title:"Left Him On Red"},
+ {id:"hold-me-longer",title:"Hold Me Longer"},
+ {id:"on-my-way-ha-la-la-a",title:"On My Way (Ha-La-La) · take A",group:"On My Way (Ha-La-La)",ver:"A"},
+ {id:"on-my-way-ha-la-la-b",title:"On My Way (Ha-La-La) · take B",group:"On My Way (Ha-La-La)",ver:"B"},
+ {id:"marthyse-be-knowing",title:"Marthyse Be Knowing"}
+];
+/* weekly rotation: each entry starts on its date (Phoenix time); the newest one that has started is this week's set */
+const ROTATION=[
+ {from:"2026-11-27",ids:["came-this-far","get-right","rise-the-ascension","left-him-on-red","hold-me-longer","on-my-way-ha-la-la-a","on-my-way-ha-la-la-b","marthyse-be-knowing"]}
+];
+const today=new Date(Date.now()-7*3600e3).toISOString().slice(0,10);
+const active=ROTATION.filter(r=>r.from<=today).pop()||ROTATION[0];
+const SONGS=active.ids.map(id=>ALL.find(s=>s.id===id)).filter(Boolean);
+const upcoming=ROTATION.find(r=>r.from>today);
+function nextFriday(){const d=new Date(Date.now()-7*3600e3);const add=((5-d.getUTCDay()+7)%7)||7;d.setUTCDate(d.getUTCDate()+add);return d}
+const nextDate=upcoming?new Date(upcoming.from+"T12:00:00Z"):nextFriday();
+const $=id=>document.getElementById(id);
+$("rot").textContent=SONGS.length+" songs this week · new set rotates in "+nextDate.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"});
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const audio=$("audio");
+let name="",cur=-1,data=null,db=null,user=null,me=null,saved="device",session=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mine=[];
+
+/* invitation */
+const h=decodeURIComponent((new URLSearchParams(location.search).get("name"))||(location.hash||"").slice(1)).replace(/[^A-Za-z0-9 ]/g,"").slice(0,12);
+if(h)$("nameIn").value=h.toUpperCase();
+$("nameIn").addEventListener("input",()=>{$("err").textContent=""});
+$("agreeIn").addEventListener("change",()=>{$("err").textContent=""});
+$("inviteForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("nameIn").value.trim().replace(/[^A-Za-z0-9 ]/g,"").toUpperCase();
+  if(!n){$("err").textContent="Enter your name or tag first.";$("nameIn").focus();return}
+  if(!$("agreeIn").checked){$("err").textContent="Check the box to agree before entering.";return}
+  name=n.slice(0,12);
+  $("invite").hidden=true;$("room").hidden=false;$("who").textContent=name+"'s room";
+  window.scrollTo(0,0);startStage();renderSongs();
+});
+
+/* songs */
+function renderSongs(){
+  $("songs").innerHTML=SONGS.map((s,i)=>`<li><button type="button" data-i="${i}" class="${i===cur?"cur":""}"><span>${s.title.replace(/ · take [AB]$/,"")}${s.ver?`<span class="vtag">TAKE ${s.ver}</span>`:""}</span><small id="len-${i}">${s.len?fmt(s.len):""}</small></button></li>`).join("");
+}
+$("songs").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;if(needMic())return;load(+b.dataset.i,true)});
+async function load(i,autoplay){
+  cur=i;const s=SONGS[i];data=null;bi=0;ki=0;
+  $("title").textContent=s.title;$("meta").textContent="Song "+(i+1)+" of "+SONGS.length;renderSongs();
+  audio.src="media/"+s.id+".mp3";
+  if(autoplay){initAudio();audio.play().catch(()=>{})}
+  try{const r=await fetch("data/"+s.id+".json");data=await r.json();s.len=data.duration;
+    $("meta").textContent="Song "+(i+1)+" of "+SONGS.length+" · "+Math.round(data.tempo>120?data.tempo/2:data.tempo)+" beats a minute";renderSongs();}catch(e){data=null}
+}
+let bc=null;try{bc=new BroadcastChannel("jb-listening-room");bc.onmessage=e=>{if(e.data==="playing"&&!audio.paused){audio.pause();$("need").textContent="Paused: the room is playing in another tab."}}}catch(e){}
+audio.addEventListener("play",()=>{try{bc&&bc.postMessage("playing")}catch(e){}});
+$("playBtn").addEventListener("click",()=>{
+  if(audio.paused&&needMic())return;
+  if(cur<0){load(0,true);return}
+  if(audio.paused){initAudio();audio.play().catch(()=>{})}else audio.pause();
+});
+$("nextBtn").addEventListener("click",()=>{if(needMic())return;load((cur+1)%SONGS.length,true)});
+audio.addEventListener("play",()=>$("playBtn").textContent="Pause");
+audio.addEventListener("pause",()=>$("playBtn").textContent="Play");
+audio.addEventListener("ended",()=>{if(!listening){needMic();return}if(cur<SONGS.length-1)load(cur+1,true)});
+audio.addEventListener("timeupdate",()=>{const d=audio.duration||0;$("fill").style.width=(d?audio.currentTime/d*100:0)+"%";$("tNow").textContent=fmt(audio.currentTime);$("tDur").textContent=fmt(d)});
+audio.addEventListener("contextmenu",e=>e.preventDefault());
+function seek(x){const r=$("bar").getBoundingClientRect();if(audio.duration)audio.currentTime=Math.max(0,Math.min(1,(x-r.left)/r.width))*audio.duration}
+$("bar").addEventListener("click",e=>seek(e.clientX));
+$("bar").addEventListener("keydown",e=>{if(e.key==="ArrowRight")audio.currentTime+=5;if(e.key==="ArrowLeft")audio.currentTime-=5});
+
+/* reactions */
+function react(kind,text,songObj){
+  const so=songObj||SONGS[cur];if(!so)return;
+  const r={who:name,session,song:so.id,title:so.title,t:Math.round(audio.currentTime*10)/10,kind,text:text||"",at:Date.now()};
+  if(me)r.uid=me;
+  mine.unshift(r);renderFeed();
+  send(r);
+}
+function renderFeed(){
+  const f=$("feed");f.innerHTML="";
+  mine.filter(r=>r.kind!=="say").slice(0,8).forEach(r=>{const li=document.createElement("li");if(r.kind==="coal")li.className="d";const b=document.createElement("b");b.textContent=fmt(r.t);const sp=document.createElement("span");sp.textContent=r.title+": "+(r.kind==="diamond"?"💎 Diamond":r.kind==="coal"?"Coal, needs more pressure":r.kind==="pick"?"Picked "+r.text+" as the winner":"“"+r.text+"”");li.append(b,sp);f.append(li)});
+}
+function flash(btn){btn.classList.add("flash");setTimeout(()=>btn.classList.remove("flash"),220)}
+$("hitBtn").addEventListener("click",e=>{if(needMic())return;react("diamond");flash(e.currentTarget);pulse=1});
+let askT=0;
+$("dragBtn").addEventListener("click",e=>{if(needMic())return;react("coal");flash(e.currentTarget);const L=$("live");L.textContent="Say what it needs. The mic is listening.";clearTimeout(askT);askT=setTimeout(()=>{if(L.textContent.startsWith("Say what it needs"))L.textContent=""},6000)});
+function note(){$("saveNote").textContent=saved==="studio"?"Every reaction is saved to the studio.":"Studio saving is being connected. Reactions stay on this page for now."}
+
+/* PUBLIC VERSION: reactions go to the studio sheet; the mic works in any phone browser */
+const SAVE_URL=""; /* address of the studio sheet's saver (Google Apps Script), filled in when it's connected */
+let listening=false,micReady=true,stream=null,rec=null,wantRec=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+saved=SAVE_URL?"studio":"device";note();
+function send(r){if(!SAVE_URL)return;try{fetch(SAVE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(r)}).catch(()=>{})}catch(e){}}
+function setListening(on){const was=listening;listening=on;micText();
+  if(was&&!on&&!audio.paused){audio.pause();needMic();$("need").textContent="Mic is off, so the music stopped. Turn the mic back on to keep listening."}
+  if(on&&!was&&audio.paused){if(cur<0)load(0,true);else{initAudio();audio.play().catch(()=>{})}}}
+function startRec(){if(!SR)return;try{rec=new SR();rec.continuous=true;rec.interimResults=false;rec.lang="en-US";
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal){const t=e.results[i][0].transcript.trim();if(t)react("say",t)}}};
+  rec.onend=()=>{if(wantRec&&listening){try{rec.start()}catch(e){}}};rec.onerror=()=>{};rec.start()}catch(e){}}
+function micOn(){initAudio();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){needMic();return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{stream=s;s.getTracks().forEach(t=>t.onended=()=>micOff());wantRec=true;startRec();setListening(true)})
+  .catch(()=>{$("need").textContent="The mic wasn't allowed. Allow the mic for this page in your browser, then tap the button again.";needMic()})}
+function micOff(){wantRec=false;try{rec&&rec.stop()}catch(e){}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}setListening(false)}
+/* the mic gate: no mic, no music */
+function micText(){const b=$("micBtn");b.classList.toggle("on",listening);if(listening){b.classList.remove("glow","bump");$("need").textContent="";b.textContent="Mic on · talk anytime (tap to stop)"}else{b.textContent="Turn your mic on to start"}}
+function needMic(){
+  if(listening)return false;
+  const b=$("micBtn");b.classList.remove("bump");void b.offsetWidth;b.classList.add("glow","bump");
+  if(!$("need").textContent.startsWith("The mic wasn't"))$("need").textContent="Turn your mic on first. The room listens while you listen.";
+  return true;
+}
+micText();
+$("micBtn").addEventListener("click",()=>{if(listening)micOff();else micOn()});
+/* version battle: hear each take, then pick the winner */
+const heard={},picked={};
+function groups(){const g={};SONGS.forEach(s=>{if(s.group)(g[s.group]=g[s.group]||[]).push(s)});return g}
+function checkBattle(){
+  const g=groups();
+  for(const k in g){const vs=g[k];if(vs.length<2||picked[k])continue;if(!vs.every(s=>heard[s.id]))continue;
+    $("batTitle").textContent="Version battle: "+k+". Which take wins?";
+    const box=$("batBtns");box.innerHTML="";
+    vs.forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent="Take "+s.ver+" wins";b.addEventListener("click",()=>{if(needMic())return;picked[k]=s.ver;react("pick","Take "+s.ver,s);box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("batNote").textContent="Your pick is saved: Take "+s.ver+".";setTimeout(()=>{$("battle").hidden=true;checkBattle()},2500)});box.append(b)});
+    $("batNote").textContent="You heard every take. Tap the one that hits harder.";
+    $("battle").hidden=false;return}
+}
+audio.addEventListener("timeupdate",()=>{const s=SONGS[cur];if(s&&s.group&&!heard[s.id]&&audio.currentTime>20){heard[s.id]=true;checkBattle()}});
+/* guide arrow: points at the next thing to press when someone waits too long */
+const guide=document.createElement("div");guide.className="guide";guide.setAttribute("aria-hidden","true");
+guide.innerHTML='<svg viewBox="0 0 40 44"><path d="M14 2h12v20h10L20 42 4 22h10z" fill="#e2c47e" stroke="#1a1712" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+document.body.append(guide);
+let lastAct=performance.now(),guideOn=false;
+const resetIdle=()=>{lastAct=performance.now();if(guideOn){guide.style.display="none";guideOn=false}};
+["pointerdown","keydown","input","change"].forEach(ev=>document.addEventListener(ev,resetIdle,true));
+function nextTarget(){
+  if(!$("room").hidden){
+    if(!listening)return $("micBtn");
+    if(audio.paused)return $("playBtn");
+    return $("hitBtn").parentElement;
+  }
+  if(!$("nameIn").value.trim())return $("nameIn");
+  if(!$("agreeIn").checked)return $("agreeIn");
+  return document.querySelector(".enter");
+}
+setInterval(()=>{
+  const reacting=!$("room").hidden&&listening&&!audio.paused;
+  const wait=reacting?40000:7000;
+  if(document.hidden||performance.now()-lastAct<wait)return;
+  const t=nextTarget();if(!t)return;
+  const r=t.getBoundingClientRect();
+  if(r.bottom<0||r.top>innerHeight){if(!guideOn)t.scrollIntoView({block:"center",behavior:"smooth"});}
+  guide.style.left=(r.left+scrollX+r.width/2-20)+"px";
+  guide.style.top=(r.top+scrollY-50)+"px";
+  guide.style.display="block";guideOn=true;
+},500);
+/* live sound reader for the mini EQ (starts on the first click) */
+let actx=null,an=null,gain=null,freq=null,binHz=43;
+let vol=0.5;try{const v=parseFloat(localStorage.getItem("jbVol"));if(v>=0&&v<=1)vol=v}catch(e){}
+function setVol(v){vol=Math.max(0,Math.min(1,v));if(gain){gain.gain.value=vol;audio.volume=1}else audio.volume=vol;$("volIn").value=Math.round(vol*100);$("volOut").textContent=Math.round(vol*100)+"%";try{localStorage.setItem("jbVol",String(vol))}catch(e){}}
+$("volIn").addEventListener("input",e=>setVol(e.target.value/100));
+setVol(vol);
+function initAudio(){
+  try{
+    if(!actx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;actx=new AC();const src=actx.createMediaElementSource(audio);an=actx.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=0.6;gain=actx.createGain();src.connect(an);an.connect(gain);gain.connect(actx.destination);setVol(vol);freq=new Uint8Array(an.frequencyBinCount);binHz=actx.sampleRate/an.fftSize}
+    if(actx.state==="suspended")actx.resume().catch(()=>{});
+  }catch(e){an=null}
+}
+/* 3D room */
+let bi=0,ki=0,pulse=0;
+function startStage(){
+  const st=$("stage");if(!window.THREE){st.querySelector(".hint").textContent="3D room couldn't load on this device. Taps still work.";return}
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,1.5));st.prepend(r.domElement);
+  const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b0a08,14,30);
+  const cam=new THREE.PerspectiveCamera(36,1,0.1,100);cam.position.set(0,2.2,13);cam.lookAt(0,0.4,0);
+  scene.add(new THREE.AmbientLight(0xffffff,0.28));
+  const key=new THREE.SpotLight(0xffe2a8,1.2,40,0.6,0.5);key.position.set(0,9,6);scene.add(key);
+  const rimL=new THREE.PointLight(0xc9a85c,0.6,20);rimL.position.set(-6,2,3);scene.add(rimL);
+  const rimR=new THREE.PointLight(0xc9a85c,0.6,20);rimR.position.set(6,2,3);scene.add(rimR);
+  const world=new THREE.Group();scene.add(world);
+  /* floor: shakes with the bass */
+  const floor=new THREE.Mesh(new THREE.CircleGeometry(9,64),new THREE.MeshStandardMaterial({color:0x141210,roughness:0.85,metalness:0.1}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.1;world.add(floor);
+  const ringMat=new THREE.MeshBasicMaterial({color:0xc9a85c,transparent:true,opacity:0.5,side:THREE.DoubleSide});
+  const ring=new THREE.Group();ring.position.y=-1.09;world.add(ring);
+  [[5.62,5.68],[5.9,5.93],[4.95,4.97]].forEach(([a,b])=>{const m=new THREE.Mesh(new THREE.RingGeometry(a,b,160),ringMat);m.rotation.x=-Math.PI/2;ring.add(m)});
+  const ticks=[];const tickGeo=new THREE.PlaneGeometry(0.035,0.2);
+  for(let k=0;k<72;k++){const a=k/72*Math.PI*2,big=k%6===0;const tm=new THREE.MeshBasicMaterial({color:big?0xe2c47e:0xc9a85c,transparent:true,opacity:big?0.75:0.35,side:THREE.DoubleSide});const t=new THREE.Mesh(tickGeo,tm);t.rotation.x=-Math.PI/2;t.rotation.z=-a;const r=big?5.79:5.8;t.position.set(Math.sin(a)*r,0.002,Math.cos(a)*r);t.scale.y=big?1.4:0.8;ring.add(t);ticks.push({t,base:big?0.75:0.35,a})}
+  /* name blocks: bounce on the beat */
+  function tex(ch,bg,fg){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");x.fillStyle=bg;x.fillRect(0,0,256,256);x.strokeStyle=fg;x.lineWidth=10;x.strokeRect(14,14,228,228);x.fillStyle=fg;x.font="bold 168px 'Bodoni Moda', Georgia, serif";x.textAlign="center";x.textBaseline="middle";x.fillText(ch,128,142);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+  const chars=name.replace(/ /g,"").split("");const n=chars.length;const size=n>7?1.0:n>5?1.25:1.5,gap=size*1.18;
+  const blocks=chars.map((ch,i)=>{const gold=i%2===0;const m=new THREE.MeshStandardMaterial({map:tex(ch,gold?"#c9a85c":"#141210",gold?"#141210":"#e2c47e"),roughness:gold?0.42:0.5,metalness:gold?0.25:0.2,emissive:gold?0x2a1f08:0x000000});const b=new THREE.Mesh(new THREE.BoxGeometry(size,size,size),m);b.position.set((i-(n-1)/2)*gap,size/2-1.1,0);b.rotation.y=(i%2?-0.14:0.14);b.userData.base=b.position.y;const edge=new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry),new THREE.LineBasicMaterial({color:gold?0x7a5f22:0xc9a85c,transparent:true,opacity:0.9}));b.add(edge);world.add(b);return b});
+  /* mini EQ over the letters: bass on the left, highs on the right */
+  const eqN=Math.max(12,n*3),eqW=(n-1)*gap+size,eqStep=eqW/eqN,eqBase=size-1.1+0.35;
+  const barGeo=new THREE.BoxGeometry(eqStep*0.62,1,eqStep*0.62);barGeo.translate(0,0.5,0);
+  const capGeo=new THREE.BoxGeometry(eqStep*0.7,0.05,eqStep*0.7);
+  const barMat=new THREE.MeshStandardMaterial({color:0xc9a85c,emissive:0x3a2a08,roughness:0.4,metalness:0.4});
+  const capMat=new THREE.MeshBasicMaterial({color:0xf3e2b0});
+  const eq=[];
+  for(let k=0;k<eqN;k++){const x=-eqW/2+eqStep*(k+0.5);const bar=new THREE.Mesh(barGeo,barMat);bar.position.set(x,eqBase,0);bar.scale.y=0.02;const cap=new THREE.Mesh(capGeo,capMat);cap.position.set(x,eqBase+0.06,0);world.add(bar,cap);eq.push({bar,cap,v:0,peak:0})}
+  const eqMax=Math.min(2.2,size*1.4);
+  /* gold stones: jump with the hi-hats */
+  const stones=[];const sg=new THREE.DodecahedronGeometry(0.22);const sm=new THREE.MeshStandardMaterial({color:0xc9a85c,roughness:0.4,metalness:0.7});
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+0.3;const s=new THREE.Mesh(sg,sm);s.position.set(Math.cos(a)*4.6,-0.9,Math.sin(a)*2.6-0.6);s.userData={a,ph:i*0.17};world.add(s);stones.push(s)}
+  /* vocal ribbon: breathes with the voice range */
+  const ribMat=new THREE.MeshBasicMaterial({color:0xe2c47e,transparent:true,opacity:0.6});
+  const rib=new THREE.Group();rib.position.y=2.6;rib.rotation.x=Math.PI/2.2;world.add(rib);
+  rib.add(new THREE.Mesh(new THREE.TorusGeometry(3.6,0.018,8,200),ribMat));
+  rib.add(new THREE.Mesh(new THREE.TorusGeometry(3.75,0.008,6,200),ribMat));
+  const beads=[];const beadGeo=new THREE.SphereGeometry(0.07,16,12);const beadMat=new THREE.MeshStandardMaterial({color:0xe2c47e,emissive:0x5a4310,metalness:0.6,roughness:0.3});
+  for(let k=0;k<3;k++){const bd=new THREE.Mesh(beadGeo,beadMat);rib.add(bd);beads.push({bd,off:k/3*Math.PI*2})}
+  let ringGlow=0.4,ribGlow=0.4,ribScale=1,beadPh=0;
+  function size2(){const w=st.clientWidth,hh=st.clientHeight;r.setSize(w,hh,false);cam.aspect=w/hh;cam.position.z=w<520?15+n*0.6:13;cam.updateProjectionMatrix()}
+  const ro=new ResizeObserver(size2);ro.observe(st);size2();
+  let rx=0.05,ry=0,drag=false,px=0,py=0;
+  st.addEventListener("pointerdown",e=>{drag=true;px=e.clientX;py=e.clientY;st.setPointerCapture(e.pointerId);st.style.cursor="grabbing"});
+  st.addEventListener("pointermove",e=>{if(!drag)return;ry+=(e.clientX-px)*0.01;rx=Math.max(-0.5,Math.min(0.6,rx+(e.clientY-py)*0.006));px=e.clientX;py=e.clientY});
+  let lastDrag=0;const up=()=>{drag=false;lastDrag=performance.now();st.style.cursor="grab"};st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  const amp=reduce?0.3:1;
+  function curve(arr,t){if(!arr||!data)return 0;const i=Math.floor(t*data.fps);return arr[Math.max(0,Math.min(arr.length-1,i))]||0}
+  function loop(){
+    requestAnimationFrame(loop);
+    const t=audio.currentTime||0,playing=!audio.paused&&data;
+    let beatHit=0,kickHit=0;
+    if(playing){
+      const B=data.beats,step=data.tempo>120?2:1;
+      while(bi<B.length-1&&B[bi+1]<=t)bi++;while(bi>0&&B[bi]>t)bi--;
+      let lb=B[bi];if(step===2&&bi%2)lb=B[Math.max(0,bi-1)];
+      if(lb!==undefined&&lb<=t)beatHit=Math.exp(-(t-lb)*8);
+      const K=data.kicks;while(ki<K.length-1&&K[ki+1]<=t)ki++;while(ki>0&&K[ki]>t)ki--;
+      if(K[ki]!==undefined&&K[ki]<=t)kickHit=Math.exp(-(t-K[ki])*14);
+    }
+    const en=playing?curve(data.energy,t):0.15,lo=playing?curve(data.low,t):0,mi=playing?curve(data.mid,t):0,hi=playing?curve(data.high,t):0;
+    pulse*=0.9;
+    if(!drag&&performance.now()-lastDrag>2500){const front=Math.round(ry/(Math.PI*2))*Math.PI*2;const sway=Math.sin(performance.now()/1000*(playing?0.35:0.25))*0.45;ry+=(front+sway-ry)*0.03}
+    world.rotation.y+=(ry-world.rotation.y)*0.1;world.rotation.x+=(rx-world.rotation.x)*0.1;
+    blocks.forEach((b,i)=>{const lag=Math.max(0,beatHit-i*0.03);const j=(lag*0.6+pulse*0.3)*amp;b.position.y=b.userData.base+j;b.scale.set(1+j*0.08,1-j*0.06,1+j*0.08)});
+    const shake=(kickHit*lo*0.12)*amp;world.position.x=(Math.random()-0.5)*shake;world.position.y=(Math.random()-0.5)*shake;
+    ringGlow+=((0.4+kickHit*0.35+en*0.15)-ringGlow)*0.12;ringMat.opacity=ringGlow;
+    ticks.forEach(o=>{const lit=playing?Math.max(0,Math.cos(o.a-t*0.9))*en:0;o.t.material.opacity=o.base*0.7+lit*0.5});
+    stones.forEach(s=>{s.position.y=-0.9+hi*1.1*amp*(0.6+0.4*Math.sin(t*6+s.userData.ph*10));s.rotation.x+=0.02+hi*0.05;s.rotation.y+=0.015});
+    let live=false;
+    if(playing&&an){an.getByteFrequencyData(freq);live=true}
+    eq.forEach((e,k)=>{
+      let v=0;
+      if(live){const f0=40*Math.pow(300,k/eqN),f1=40*Math.pow(300,(k+1)/eqN);let a=Math.floor(f0/binHz),b=Math.max(a+1,Math.ceil(f1/binHz));b=Math.min(b,freq.length);let s=0;for(let i=a;i<b;i++)s+=freq[i];v=b>a?s/(b-a)/255:0;v=Math.pow(v,1.6)}
+      else if(playing){const p=k/(eqN-1);v=(p<0.34?lo:p<0.67?mi:hi)*(0.7+0.3*Math.sin(t*9+k))}
+      e.v+=(v-e.v)*(v>e.v?0.6:0.18);
+      const hgt=Math.max(0.02,e.v*eqMax*amp);e.bar.scale.y=hgt;
+      e.peak=Math.max(e.peak-0.012,hgt);e.cap.position.y=eqBase+e.peak+0.06;
+    });
+    ribScale+=((1+mi*0.1*amp)-ribScale)*0.08;rib.scale.setScalar(ribScale);
+    ribGlow+=((0.35+mi*0.45)-ribGlow)*0.08;ribMat.opacity=ribGlow;rib.rotation.z+=0.0015;
+    beadPh+=playing&&data?(Math.min(data.tempo,120)/60)*Math.PI*2/240:0.004;
+    beads.forEach(o=>{const a=beadPh+o.off;o.bd.position.set(Math.cos(a)*3.6,Math.sin(a)*3.6,0)});
+    key.intensity=0.7+en*1.3;rimL.intensity=rimR.intensity=0.3+en*0.9+beatHit*0.4;
+    r.render(scene,cam);
+  }
+  loop();
+}
+}
+</script>
+</body>
+</html>
