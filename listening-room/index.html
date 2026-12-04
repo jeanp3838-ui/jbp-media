@@ -228,7 +228,7 @@ $("inviteForm").addEventListener("submit",e=>{
   if(!$("agreeIn").checked){$("err").textContent="Check the box to agree before entering.";return}
   name=n.slice(0,12);
   $("invite").hidden=true;$("room").hidden=false;$("who").textContent=name+"'s room";
-  window.scrollTo(0,0);startStage();renderSongs();
+  window.scrollTo(0,0);renderSongs();try{startStage()}catch(err){const hn=$("stage").querySelector(".hint");if(hn)hn.textContent="3D room couldn't load on this device. Songs and taps still work."}
 });
 
 /* songs */
