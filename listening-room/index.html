@@ -187,17 +187,27 @@ const ALL=[
  {id:"hold-me-longer",title:"Hold Me Longer"},
  {id:"on-my-way-ha-la-la-a",title:"On My Way (Ha-La-La) · take A",group:"On My Way (Ha-La-La)",ver:"A"},
  {id:"on-my-way-ha-la-la-b",title:"On My Way (Ha-La-La) · take B",group:"On My Way (Ha-La-La)",ver:"B"},
- {id:"marthyse-be-knowing",title:"Marthyse Be Knowing"}
+ {id:"marthyse-be-knowing",title:"Marthyse Be Knowing"},
+ {id:"passenger-side",title:"Passenger Side"},
+ {id:"go-slow",title:"Go Slow"},
+ {id:"come-around",title:"Come Around"},
+ {id:"down-the-block",title:"Down the Block"},
+ {id:"three-dots",title:"Three Dots"},
+ {id:"body-rock",title:"Body Rock"},
+ {id:"we-aint-no-suckas",title:"We Ain't No Suckas"},
+ {id:"jupiter-bashment",title:"Jupiter Bashment",group:"Clash Pon Di Moon",ver:"A",side:"Jupiter Bashment",tag:"CLASH"},
+ {id:"mashup-the-moon",title:"Mashup the Moon",group:"Clash Pon Di Moon",ver:"B",side:"Mashup the Moon",tag:"CLASH"}
 ];
 /* weekly rotation: each entry starts on its date (Phoenix time); the newest one that has started is this week's set */
 const ROTATION=[
- {from:"2026-11-27",ids:["came-this-far","get-right","rise-the-ascension","left-him-on-red","hold-me-longer","on-my-way-ha-la-la-a","on-my-way-ha-la-la-b","marthyse-be-knowing"]}
+ {from:"2026-11-27",ids:["came-this-far","get-right","rise-the-ascension","left-him-on-red","hold-me-longer","on-my-way-ha-la-la-a","on-my-way-ha-la-la-b","marthyse-be-knowing"]},
+ {from:"2026-12-03",ids:["passenger-side","go-slow","come-around","down-the-block","three-dots","body-rock","we-aint-no-suckas","jupiter-bashment","mashup-the-moon"]}
 ];
 const today=new Date(Date.now()-7*3600e3).toISOString().slice(0,10);
 const active=ROTATION.filter(r=>r.from<=today).pop()||ROTATION[0];
 const SONGS=active.ids.map(id=>ALL.find(s=>s.id===id)).filter(Boolean);
 const upcoming=ROTATION.find(r=>r.from>today);
-function nextFriday(){const d=new Date(Date.now()-7*3600e3);const add=((5-d.getUTCDay()+7)%7)||7;d.setUTCDate(d.getUTCDate()+add);return d}
+function nextFriday(){const d=new Date(active.from+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+7);d.setUTCDate(d.getUTCDate()+((5-d.getUTCDay()+7)%7));const now=new Date(Date.now()-7*3600e3);while(d<=now)d.setUTCDate(d.getUTCDate()+7);return d}
 const nextDate=upcoming?new Date(upcoming.from+"T12:00:00Z"):nextFriday();
 const $=id=>document.getElementById(id);
 $("rot").textContent=SONGS.length+" songs this week · new set rotates in "+nextDate.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",timeZone:"UTC"});
@@ -223,7 +233,7 @@ $("inviteForm").addEventListener("submit",e=>{
 
 /* songs */
 function renderSongs(){
-  $("songs").innerHTML=SONGS.map((s,i)=>`<li><button type="button" data-i="${i}" class="${i===cur?"cur":""}"><span>${s.title.replace(/ · take [AB]$/,"")}${s.ver?`<span class="vtag">TAKE ${s.ver}</span>`:""}</span><small id="len-${i}">${s.len?fmt(s.len):""}</small></button></li>`).join("");
+  $("songs").innerHTML=SONGS.map((s,i)=>`<li><button type="button" data-i="${i}" class="${i===cur?"cur":""}"><span>${s.title.replace(/ · take [AB]$/,"")}${s.ver?`<span class="vtag">${s.tag||("TAKE "+s.ver)}</span>`:""}</span><small id="len-${i}">${s.len?fmt(s.len):""}</small></button></li>`).join("");
 }
 $("songs").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;if(needMic())return;load(+b.dataset.i,true)});
 async function load(i,autoplay){
@@ -302,10 +312,10 @@ function groups(){const g={};SONGS.forEach(s=>{if(s.group)(g[s.group]=g[s.group]
 function checkBattle(){
   const g=groups();
   for(const k in g){const vs=g[k];if(vs.length<2||picked[k])continue;if(!vs.every(s=>heard[s.id]))continue;
-    $("batTitle").textContent="Version battle: "+k+". Which take wins?";
+    $("batTitle").textContent=vs[0].side?k+": which song wins the clash?":"Version battle: "+k+". Which take wins?";
     const box=$("batBtns");box.innerHTML="";
-    vs.forEach(s=>{const b=document.createElement("button");b.type="button";b.textContent="Take "+s.ver+" wins";b.addEventListener("click",()=>{if(needMic())return;picked[k]=s.ver;react("pick","Take "+s.ver,s);box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("batNote").textContent="Your pick is saved: Take "+s.ver+".";setTimeout(()=>{$("battle").hidden=true;checkBattle()},2500)});box.append(b)});
-    $("batNote").textContent="You heard every take. Tap the one that hits harder.";
+    vs.forEach(s=>{const b=document.createElement("button");b.type="button";const lab=s.side||("Take "+s.ver);b.textContent=lab+" wins";b.addEventListener("click",()=>{if(needMic())return;picked[k]=s.ver;react("pick",lab,s);box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("batNote").textContent="Your pick is saved: "+lab+".";setTimeout(()=>{$("battle").hidden=true;checkBattle()},2500)});box.append(b)});
+    $("batNote").textContent=vs[0].side?"You heard both sides. Tap the one that hits harder.":"You heard every take. Tap the one that hits harder.";
     $("battle").hidden=false;return}
 }
 audio.addEventListener("timeupdate",()=>{const s=SONGS[cur];if(s&&s.group&&!heard[s.id]&&audio.currentTime>20){heard[s.id]=true;checkBattle()}});
